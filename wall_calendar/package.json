@@ -1,0 +1,43 @@
+{
+  "name": "Wall Calendar",
+  "version": "1.1.0",
+  "hash": "bd0dc68776cd",
+  "description": "Today and the next six days from up to three calendars",
+  "author": "Wall Calendar contributors",
+  "category": "Information",
+  "requires_internet": false,
+  "urls": [
+    [
+      "plugins/wall_calendar/README.md",
+      "README.md"
+    ],
+    [
+      "plugins/wall_calendar/__init__.py",
+      "__init__.py"
+    ],
+    [
+      "plugins/wall_calendar/cacert.pem",
+      "cacert.pem"
+    ],
+    [
+      "plugins/wall_calendar/config.html",
+      "config.html"
+    ],
+    [
+      "plugins/wall_calendar/feed.py",
+      "feed.py"
+    ],
+    [
+      "plugins/wall_calendar/ical.py",
+      "ical.py"
+    ],
+    [
+      "plugins/wall_calendar/layout.py",
+      "layout.py"
+    ],
+    [
+      "plugins/wall_calendar/thumbnail.png",
+      "thumbnail.png"
+    ]
+  ]
+}
