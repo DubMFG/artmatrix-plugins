@@ -308,10 +308,10 @@
       "hash": "a2b19cace6c4"
     },
     "wall_calendar": {
-      "description": "Today and the next six days from up to three calendars",
+      "description": "Today's agenda and upcoming events from up to 3 calendars",
       "author": "Wall Calendar contributors",
       "category": "Information",
-      "hash": "bd0dc68776cd"
+      "hash": "7e3df09adb6b"
     },
     "weather": {
       "description": "The current weather for your location",

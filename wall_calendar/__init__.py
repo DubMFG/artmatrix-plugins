@@ -14,6 +14,7 @@ layout = __import__(__name__ + "/layout")
 
 CONFIG_PATH = "/lib/plugins/wall_calendar/config.json"
 PAGE_MS = 7000
+MAX_UPCOMING_DAYS = 30
 SHIFT_MS = 120000
 SHIFTS = ((0, 0), (2, 1), (-1, 2), (-2, -1), (1, -2), (2, -1), (-2, 1))
 DEMO_DAY = (2026, 12, 10, 0, 0, 0, 0, 0)
@@ -43,13 +44,24 @@ DEFAULTS = {
     "second_feed_url": "", "second_calendar_name": "",
     "third_feed_url": "", "third_calendar_name": "",
     "mode": "demo",
+    "upcoming_days": ical.DEFAULT_UPCOMING_DAYS,
 }
 FIELDS = (
     ("feed_url", "calendar_name"),
     ("second_feed_url", "second_calendar_name"),
     ("third_feed_url", "third_calendar_name"),
 )
+
+
+def _day_count(value):
+    try:
+        return max(1, min(MAX_UPCOMING_DAYS, int(value)))
+    except (TypeError, ValueError, OverflowError):
+        return ical.DEFAULT_UPCOMING_DAYS
+
+
 settings = plugin_config("wall_calendar", DEFAULTS)
+upcoming_days = _day_count(settings["upcoming_days"])
 demo = settings["mode"] != "live"
 
 
@@ -78,6 +90,8 @@ def process_config(form):
                 saved[url_field] = url
             if name_field in form:
                 saved[name_field] = _title(form[name_field])
+        if "upcoming_days" in form:
+            saved["upcoming_days"] = _day_count(form["upcoming_days"])
         saved["mode"] = "demo" if "demo" in form else "live"
     temp_path = CONFIG_PATH + ".part"
     with open(temp_path, "w") as file:
@@ -127,6 +141,8 @@ def _demo_rows(day, index):
     for events in DEMO_ROWS[index]:
         rows = []
         for offset, minute, title in events:
+            if offset > upcoming_days:
+                continue
             date = day + offset * ical.DAY
             if minute is None:
                 rows.append((date, date + ical.DAY, True, title))
@@ -162,10 +178,10 @@ class CalendarSource:
             today, upcoming = _demo_rows(day, self.index)
             partial = False
         elif source is not None:
-            today, upcoming, partial = ical.agenda(source, day, timezones.utc_offset, _zone_offset)
+            today, upcoming, partial = ical.agenda(source, day, timezones.utc_offset, _zone_offset, upcoming_days)
         else:
             today, upcoming, partial = [], [], False
-        self.pages = layout.make_pages(day, today, upcoming)
+        self.pages = layout.make_pages(day, today, upcoming, upcoming_days)
         self.day, self.zone, self.partial = day, zone, partial
 
     def update(self, day, zone, valid_clock, online):

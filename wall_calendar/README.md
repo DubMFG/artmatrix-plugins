@@ -1,6 +1,6 @@
 # Wall Calendar
 
-See today's agenda and the next six days on the Art Matrix. Rotate through up to three calendars, each with an optional display title. Demo mode starts enabled and works offline.
+See today's agenda and choose how many upcoming days to show on the Art Matrix. Rotate through up to three calendars, each with an optional display title. Demo mode starts enabled and works offline.
 
 ![Wall Calendar demo](thumbnail.png)
 
@@ -9,6 +9,7 @@ See today's agenda and the next six days on the Art Matrix. Rotate through up to
 1. In Art Matrix settings, open **Discover more plugins**, install **Wall Calendar**, and enable it.
 2. Open **Wall Calendar** settings. Paste a direct `https://` or `webcal://` iCalendar subscription URL and turn off **Demo mode**. For Google Calendar, copy **Secret address in iCal format** under **Integrate calendar**.
 3. Fill in **Calendar 2** and **Calendar 3** as needed. Add a short **Display title** to any calendar to show it on its agenda pages.
+4. Set **Upcoming days** to 1–30 days for all calendars. The default is six days after today.
 
 Set your time zone in Art Matrix settings. The plugin refreshes each read-only feed about every five minutes while active. Saved subscription URLs stay on the matrix. Each feed can be up to 32 MiB.
 

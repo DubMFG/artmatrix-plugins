@@ -1,8 +1,8 @@
 {
   "name": "Wall Calendar",
-  "version": "1.1.0",
-  "hash": "bd0dc68776cd",
-  "description": "Today and the next six days from up to three calendars",
+  "version": "1.2.0",
+  "hash": "7e3df09adb6b",
+  "description": "Today's agenda and upcoming events from up to 3 calendars",
   "author": "Wall Calendar contributors",
   "category": "Information",
   "requires_internet": false,

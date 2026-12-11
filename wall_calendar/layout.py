@@ -32,11 +32,12 @@ def _event_label(row, day, is_today):
     return when
 
 
-def make_pages(day, today, upcoming):
+def make_pages(day, today, upcoming, upcoming_days):
+    heading = "Tomorrow" if upcoming_days == 1 else "Next %d days" % upcoming_days
     groups = []
     for view, rows in enumerate((today, upcoming)):
         groups.append([
-            (view, _date_label(day) if view == 0 else "Next 6 days",
+            (view, _date_label(day) if view == 0 else heading,
              [(_event_label(row, day, view == 0), row[3]) for row in rows[start:start + ROWS]])
             for start in range(0, max(1, len(rows)), ROWS)
         ])

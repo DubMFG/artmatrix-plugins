@@ -3,6 +3,7 @@
 import time
 
 DAY = 86400
+DEFAULT_UPCOMING_DAYS = 6
 MAX_LINE_BYTES = 65536
 WEEKDAYS = ("MO", "TU", "WE", "TH", "FR", "SA", "SU")
 EVENT_FIELDS = ("DTSTART", "DTEND", "DURATION", "SUMMARY", "UID", "STATUS",
@@ -476,11 +477,11 @@ def _entries(fields, zones, lower, upper, local_offset, overrides, title):
     return entries, partial
 
 
-def agenda(calendar, today, local_offset, zone_offset):
-    """Return dated rows for Today and the following six days."""
+def agenda(calendar, today, local_offset, zone_offset, upcoming_days=DEFAULT_UPCOMING_DAYS):
+    """Return dated rows for Today and the selected number of following days."""
     events, definitions = calendar
     zones = CalendarZones(definitions, zone_offset)
-    upper = today + 7 * DAY
+    upper = today + (upcoming_days + 1) * DAY
     overrides, titles = {}, {}
     partial = False
     for fields in events:
