@@ -11,7 +11,7 @@ See today's agenda and choose how many upcoming days to show on the Art Matrix. 
 3. Fill in **Calendar 2** and **Calendar 3** as needed. Add a short **Display title** to any calendar to show it on its agenda pages.
 4. Under **Display**, choose 1–30 **Upcoming days** and a **Page transition**. The defaults are six days after today and a horizontal slide.
 
-Set your time zone in Art Matrix settings. The plugin refreshes each read-only feed about every five minutes while active. Saved subscription URLs stay on the matrix. Each feed can be up to 32 MiB.
+Set your time zone in Art Matrix settings. The plugin refreshes each read-only feed about every five minutes while active. Each saved URL adds one calendar to the rotation and stays on the matrix. Long event titles wrap onto two smaller lines. Each feed can be up to 32 MiB.
 
 For USB testing, upload the `wall_calendar` folder to `/lib/plugins/` with Thonny, reboot, and enable the plugin.
 

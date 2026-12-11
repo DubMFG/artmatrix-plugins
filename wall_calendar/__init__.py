@@ -187,7 +187,7 @@ class CalendarSource:
             today, upcoming, partial = ical.agenda(source, day, timezones.utc_offset, _zone_offset, upcoming_days)
         else:
             today, upcoming, partial = [], [], False
-        self.pages = layout.make_pages(day, today, upcoming, upcoming_days)
+        self.pages = layout.make_pages(screen, day, today, upcoming, upcoming_days)
         self.day, self.zone, self.partial = day, zone, partial
 
     def update(self, day, zone, valid_clock, online):
@@ -224,10 +224,7 @@ class CalendarSource:
 
 
 primary, secondary, tertiary = (CalendarSource(index) for index in range(len(FIELDS)))
-sources = [
-    source for source in (primary, secondary, tertiary)
-    if source.has_url or (demo and source.title)
-] or [primary]
+sources = [source for source in (primary, secondary, tertiary) if source.has_url] or [primary]
 wlan = network.WLAN(network.STA_IF) if any(source.fetcher is not None for source in sources) else None
 pages = []
 page_number = 0
@@ -237,6 +234,7 @@ shift_number = 0
 last_frame = None
 slide_elapsed = None
 slide_buffers = None
+slide_keys = [None, None]
 
 
 def _rebuild_rotation():
@@ -256,65 +254,92 @@ def _rebuild_rotation():
 
 def _draw_page(target, index):
     source = pages[index][3]
-    title = source.title or ("Calendar %d" % (source.index + 1) if len(sources) > 1 else "")
+    title = source.title if source.has_url else ""
+    if not title and len(sources) > 1:
+        title = "Calendar %d" % (source.index + 1)
     layout.draw(target, pages, index, source.status, source.message, SHIFTS[shift_number], title)
 
 
+def _prepare_page(slot, index):
+    source = pages[index][3]
+    key = index, len(pages), pages[index], source.status, source.message, shift_number
+    if slide_keys[slot] != key:
+        _draw_page(slide_buffers[slot], index)
+        slide_keys[slot] = key
+
+
+def _prepare_slide():
+    global slide_buffers
+    if page_transition != "slide" or len(pages) < 2:
+        return
+    if slide_buffers is None:
+        try:
+            slide_buffers = (image(screen.width, screen.height), image(screen.width, screen.height))
+        except MemoryError:
+            slide_buffers = ()
+    if slide_buffers:
+        _prepare_page(0, page_number)
+        _prepare_page(1, (page_number + 1) % len(pages))
+
+
 def _next_page():
-    global page_number, page_elapsed, slide_buffers, slide_elapsed
-    following = (page_number + 1) % len(pages)
-    if page_transition == "slide" and following != page_number:
-        if slide_buffers is None:
-            try:
-                slide_buffers = (image(screen.width, screen.height), image(screen.width, screen.height))
-            except MemoryError:
-                slide_buffers = ()
-        if slide_buffers:
-            _draw_page(slide_buffers[0], page_number)
-            _draw_page(slide_buffers[1], following)
-            slide_elapsed = 0
-    page_number = following
+    global page_number, page_elapsed, slide_elapsed
+    if page_transition == "slide" and slide_buffers and len(pages) > 1:
+        slide_elapsed = 0
+    page_number = (page_number + 1) % len(pages)
     page_elapsed = 0
 
 
+def _finish_slide():
+    global slide_elapsed, slide_buffers
+    slide_elapsed = None
+    slide_buffers = (slide_buffers[1], slide_buffers[0])
+    slide_keys[0], slide_keys[1] = slide_keys[1], slide_keys[0]
+
+
 def _render():
-    if slide_elapsed is None:
+    if page_transition != "slide" or not slide_buffers or len(pages) < 2:
         _draw_page(screen, page_number)
-        return
-    distance = int(screen.width * easeInOutCubic(slide_elapsed / SLIDE_MS) + 0.5)
-    screen.blit(slide_buffers[0], vec2(-distance, 0))
-    screen.blit(slide_buffers[1], vec2(screen.width - distance, 0))
+    elif slide_elapsed is None:
+        screen.blit(slide_buffers[0], vec2(0, 0))
+    else:
+        distance = int(screen.width * easeInOutCubic(slide_elapsed / SLIDE_MS) + 0.5)
+        screen.blit(slide_buffers[0], vec2(-distance, 0))
+        screen.blit(slide_buffers[1], vec2(screen.width - distance, 0))
 
 
 def update():
     global page_elapsed, shift_number, shift_elapsed, last_frame, slide_elapsed
-    now = time.time()
-    valid_clock = time.gmtime(now)[0] >= 2025
-    zone = timezones.zone()[0] if valid_clock else None
-    date = timezones.localtime()[:3] + (0, 0, 0, 0, 0) if valid_clock else DEMO_DAY
-    day = time.mktime(date)
-    online = wlan is not None and wlan.isconnected()
-    changed = False
-    for source in sources:
-        changed |= source.update(day, zone, valid_clock, online)
-    if changed:
-        _rebuild_rotation()
-
     tick = time.ticks_ms()
-    if last_frame is not None:
-        elapsed = time.ticks_diff(tick, last_frame)
-        if 0 < elapsed < 500:
-            shift_elapsed += elapsed
-            if slide_elapsed is None:
-                page_elapsed += elapsed
-                if page_elapsed >= PAGE_MS:
-                    _next_page()
-            else:
-                slide_elapsed += elapsed
-                if slide_elapsed >= SLIDE_MS:
-                    slide_elapsed = None
-        if shift_elapsed >= SHIFT_MS:
-            shift_number = (shift_number + 1) % len(SHIFTS)
-            shift_elapsed -= SHIFT_MS
+    elapsed = 0 if last_frame is None else time.ticks_diff(tick, last_frame)
     last_frame = tick
+    if not 0 < elapsed < 500:
+        elapsed = 0
+    shift_elapsed += elapsed
+    if shift_elapsed >= SHIFT_MS:
+        shift_number = (shift_number + 1) % len(SHIFTS)
+        shift_elapsed -= SHIFT_MS
+
+    # Keep download and parsing work out of the short animation.
+    if slide_elapsed is None:
+        now = time.time()
+        valid_clock = time.gmtime(now)[0] >= 2025
+        zone = timezones.zone()[0] if valid_clock else None
+        date = timezones.localtime()[:3] + (0, 0, 0, 0, 0) if valid_clock else DEMO_DAY
+        day = time.mktime(date)
+        online = wlan is not None and wlan.isconnected()
+        changed = False
+        for source in sources:
+            changed |= source.update(day, zone, valid_clock, online)
+        if changed:
+            _rebuild_rotation()
+        _prepare_slide()
+        page_elapsed += elapsed
+        if page_elapsed >= PAGE_MS:
+            _next_page()
+    else:
+        slide_elapsed += elapsed
+        if slide_elapsed >= SLIDE_MS:
+            _finish_slide()
+
     _render()

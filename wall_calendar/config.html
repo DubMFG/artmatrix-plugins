@@ -52,7 +52,7 @@
       </div>
     </fieldset>
     <label><input type="checkbox" name="demo" {{ 'checked' if placeholder.demo else '' }}> Demo mode</label>
-    <small>Use sample events to preview offline. Add titles to preview multiple agendas without URLs.</small>
+    <small>Use sample events to preview offline. Only calendars with saved URLs appear in a multi-calendar demo.</small>
   </fieldset>
 </form>
 <form method="post" action="/config?plugin={{ plugin }}" {{ '' if placeholder.primary.has_url or placeholder.secondary.has_url or placeholder.tertiary.has_url else 'hidden' }}>
