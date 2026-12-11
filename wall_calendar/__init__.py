@@ -6,6 +6,7 @@ import os
 import time
 
 import timezones
+from easing import easeInOutCubic
 from plugin_config import plugin_config
 # The firmware imports plugins by absolute file path.
 ical = __import__(__name__ + "/ical")
@@ -14,6 +15,7 @@ layout = __import__(__name__ + "/layout")
 
 CONFIG_PATH = "/lib/plugins/wall_calendar/config.json"
 PAGE_MS = 7000
+SLIDE_MS = 1500
 MAX_UPCOMING_DAYS = 30
 SHIFT_MS = 120000
 SHIFTS = ((0, 0), (2, 1), (-1, 2), (-2, -1), (1, -2), (2, -1), (-2, 1))
@@ -45,6 +47,7 @@ DEFAULTS = {
     "third_feed_url": "", "third_calendar_name": "",
     "mode": "demo",
     "upcoming_days": ical.DEFAULT_UPCOMING_DAYS,
+    "page_transition": "slide",
 }
 FIELDS = (
     ("feed_url", "calendar_name"),
@@ -62,6 +65,7 @@ def _day_count(value):
 
 settings = plugin_config("wall_calendar", DEFAULTS)
 upcoming_days = _day_count(settings["upcoming_days"])
+page_transition = "instant" if settings["page_transition"] == "instant" else "slide"
 demo = settings["mode"] != "live"
 
 
@@ -92,6 +96,8 @@ def process_config(form):
                 saved[name_field] = _title(form[name_field])
         if "upcoming_days" in form:
             saved["upcoming_days"] = _day_count(form["upcoming_days"])
+        if "page_transition" in form:
+            saved["page_transition"] = "instant" if form["page_transition"] == "instant" else "slide"
         saved["mode"] = "demo" if "demo" in form else "live"
     temp_path = CONFIG_PATH + ".part"
     with open(temp_path, "w") as file:
@@ -229,6 +235,8 @@ page_elapsed = 0
 shift_elapsed = 0
 shift_number = 0
 last_frame = None
+slide_elapsed = None
+slide_buffers = None
 
 
 def _rebuild_rotation():
@@ -246,8 +254,40 @@ def _rebuild_rotation():
         page_elapsed = 0
 
 
+def _draw_page(target, index):
+    source = pages[index][3]
+    title = source.title or ("Calendar %d" % (source.index + 1) if len(sources) > 1 else "")
+    layout.draw(target, pages, index, source.status, source.message, SHIFTS[shift_number], title)
+
+
+def _next_page():
+    global page_number, page_elapsed, slide_buffers, slide_elapsed
+    following = (page_number + 1) % len(pages)
+    if page_transition == "slide" and following != page_number:
+        if slide_buffers is None:
+            try:
+                slide_buffers = (image(screen.width, screen.height), image(screen.width, screen.height))
+            except MemoryError:
+                slide_buffers = ()
+        if slide_buffers:
+            _draw_page(slide_buffers[0], page_number)
+            _draw_page(slide_buffers[1], following)
+            slide_elapsed = 0
+    page_number = following
+    page_elapsed = 0
+
+
+def _render():
+    if slide_elapsed is None:
+        _draw_page(screen, page_number)
+        return
+    distance = int(screen.width * easeInOutCubic(slide_elapsed / SLIDE_MS) + 0.5)
+    screen.blit(slide_buffers[0], vec2(-distance, 0))
+    screen.blit(slide_buffers[1], vec2(screen.width - distance, 0))
+
+
 def update():
-    global page_number, page_elapsed, shift_number, shift_elapsed, last_frame
+    global page_elapsed, shift_number, shift_elapsed, last_frame, slide_elapsed
     now = time.time()
     valid_clock = time.gmtime(now)[0] >= 2025
     zone = timezones.zone()[0] if valid_clock else None
@@ -264,16 +304,17 @@ def update():
     if last_frame is not None:
         elapsed = time.ticks_diff(tick, last_frame)
         if 0 < elapsed < 500:
-            page_elapsed += elapsed
             shift_elapsed += elapsed
+            if slide_elapsed is None:
+                page_elapsed += elapsed
+                if page_elapsed >= PAGE_MS:
+                    _next_page()
+            else:
+                slide_elapsed += elapsed
+                if slide_elapsed >= SLIDE_MS:
+                    slide_elapsed = None
         if shift_elapsed >= SHIFT_MS:
             shift_number = (shift_number + 1) % len(SHIFTS)
             shift_elapsed -= SHIFT_MS
-        if page_elapsed >= PAGE_MS:
-            page_number = (page_number + 1) % len(pages)
-            page_elapsed = 0
     last_frame = tick
-
-    source = pages[page_number][3]
-    title = source.title or ("Calendar %d" % (source.index + 1) if len(sources) > 1 else "")
-    layout.draw(screen, pages, page_number, source.status, source.message, SHIFTS[shift_number], title)
+    _render()

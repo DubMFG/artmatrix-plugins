@@ -94,10 +94,10 @@ def draw(target, pages, index, status, message, offset=(0, 0), name=""):
     else:
         for row, (when, title) in enumerate(rows):
             y = 35 + row * 25
-            rect(6, y, 116, 23, PANEL)
-            rect(6, y, 1, 23, accent)
-            text(when, 12, y + 1, rom_font.teatime, accent, 106)
-            text(title, 12, y + 10, rom_font.nope, TEXT, 106)
+            rect(4, y, 120, 23, PANEL)
+            rect(7, y + 5, 2, 2, accent)
+            text(when, 13, y + 1, rom_font.teatime, accent, 108)
+            text(title, 7, y + 10, rom_font.nope, TEXT, 114)
 
     rect(7, 111, 114, 1, DIVIDER)
     if len(pages) == 2:
