@@ -409,6 +409,22 @@ if authenticated:
     refresh()
 
 
+def _bubble(x, y, w, h, round_top=True, round_bottom=True):
+    # 2px chamfered corners using simple rectangles (MicroPython safe)
+    if w < 6 or h < 4:
+        screen.rectangle(x, y, w, h)
+        return
+    top_trim = 2 if round_top else 0
+    bot_trim = 2 if round_bottom else 0
+    if round_top:
+        screen.rectangle(x + 2, y, w - 4, 1)
+        screen.rectangle(x + 1, y + 1, w - 2, 1)
+    screen.rectangle(x, y + top_trim, w, h - top_trim - bot_trim)
+    if round_bottom:
+        screen.rectangle(x + 1, y + h - 2, w - 2, 1)
+        screen.rectangle(x + 2, y + h - 1, w - 4, 1)
+
+
 def update():
     global error, fade
     screen.alpha = 255
@@ -445,36 +461,36 @@ def update():
                 aw, _ = screen.measure_text(artist_text)
                 tw, _ = screen.measure_text(title_text)
                 if aw <= 124:
-                    bx = max(0, 64 - aw // 2 - 3)
-                    bw = min(128 - bx, aw + 6)
+                    bx = max(0, 64 - aw // 2 - 2)
+                    bw = min(128 - bx, aw + 4)
                     screen.pen = color.rgb(0, 0, 0, 170)
-                    screen.rectangle(bx, 105, bw, 10)
+                    _bubble(bx, 106, bw, 10, round_top=True, round_bottom=False)
                     screen.pen = color.rgb(210, 210, 210)
                     screen.text(artist_text, vec2(64 - aw // 2, 104))
                 elif artist_scroll:
                     screen.pen = color.rgb(0, 0, 0, 160)
-                    screen.rectangle(0, 105, 128, 10)
+                    screen.rectangle(0, 106, 128, 10)
                     screen.pen = color.rgb(210, 210, 210)
                     artist_scroll.target = screen
                     artist_scroll.render(vec2(0, -15))
                     artist_scroll.update()
                 if tw <= 124:
-                    bx = max(0, 64 - tw // 2 - 3)
-                    bw = min(128 - bx, tw + 6)
+                    bx = max(0, 64 - tw // 2 - 2)
+                    bw = min(128 - bx, tw + 4)
                     screen.pen = color.rgb(0, 0, 0, 170)
-                    screen.rectangle(bx, 116, bw, 10)
+                    _bubble(bx, 117, bw, 10, round_top=False, round_bottom=True)
                     screen.pen = color.white
                     screen.text(title_text, vec2(64 - tw // 2, 115))
                 elif title_scroll:
                     screen.pen = color.rgb(0, 0, 0, 160)
-                    screen.rectangle(0, 116, 128, 10)
+                    screen.rectangle(0, 117, 128, 10)
                     screen.pen = color.white
                     title_scroll.target = screen
                     title_scroll.render(vec2(0, -4))
                     title_scroll.update()
             elif scroll:
                 screen.pen = color.rgb(0, 0, 0, 150)
-                screen.rectangle(0, 118, 128, 10)
+                _bubble(0, 118, 128, 10, round_top=True, round_bottom=True)
                 screen.pen = color.white
                 scroll.target = screen
                 scroll()
