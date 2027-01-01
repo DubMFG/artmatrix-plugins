@@ -17,8 +17,6 @@ CONFIG_PATH = "/lib/plugins/wall_calendar/config.json"
 PAGE_MS = 7000
 SLIDE_MS = 1500
 MAX_UPCOMING_DAYS = 30
-SHIFT_MS = 120000
-SHIFTS = ((0, 0), (2, 1), (-1, 2), (-2, -1), (1, -2), (2, -1), (-2, 1))
 DEMO_DAY = (2026, 12, 10, 0, 0, 0, 0, 0)
 
 # Common IDs used by feeds that leave out VTIMEZONE. Their rules come from
@@ -229,8 +227,6 @@ wlan = network.WLAN(network.STA_IF) if any(source.fetcher is not None for source
 pages = []
 page_number = 0
 page_elapsed = 0
-shift_elapsed = 0
-shift_number = 0
 last_frame = None
 slide_elapsed = None
 slide_buffers = None
@@ -257,12 +253,12 @@ def _draw_page(target, index):
     title = source.title if source.has_url else ""
     if not title and len(sources) > 1:
         title = "Calendar %d" % (source.index + 1)
-    layout.draw(target, pages, index, source.status, source.message, SHIFTS[shift_number], title)
+    layout.draw(target, pages, index, source.status, source.message, (0, 0), title)
 
 
 def _prepare_page(slot, index):
     source = pages[index][3]
-    key = index, len(pages), pages[index], source.status, source.message, shift_number
+    key = index, len(pages), pages[index], source.status, source.message
     if slide_keys[slot] != key:
         _draw_page(slide_buffers[slot], index)
         slide_keys[slot] = key
@@ -309,16 +305,12 @@ def _render():
 
 
 def update():
-    global page_elapsed, shift_number, shift_elapsed, last_frame, slide_elapsed
+    global page_elapsed, last_frame, slide_elapsed
     tick = time.ticks_ms()
     elapsed = 0 if last_frame is None else time.ticks_diff(tick, last_frame)
     last_frame = tick
     if not 0 < elapsed < 500:
         elapsed = 0
-    shift_elapsed += elapsed
-    if shift_elapsed >= SHIFT_MS:
-        shift_number = (shift_number + 1) % len(SHIFTS)
-        shift_elapsed -= SHIFT_MS
 
     # Keep download and parsing work out of the short animation.
     if slide_elapsed is None:

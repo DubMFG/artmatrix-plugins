@@ -5,7 +5,7 @@
   "description": "Today's agenda and upcoming events from up to 3 calendars",
   "author": "DubMFG",
   "category": "Information",
-  "requires_internet": false,
+  "requires_internet": true,
   "urls": [
     [
       "plugins/wall_calendar/README.md",
