@@ -464,29 +464,29 @@ def update():
                     bx = max(0, 64 - aw // 2 - 1)
                     bw = min(128 - bx, aw + 2)
                     screen.pen = color.rgb(0, 0, 0, 120)
-                    _bubble(bx, 105, bw, 11, round_top=True, round_bottom=False)
+                    _bubble(bx, 107, bw, 11, round_top=True, round_bottom=False)
                     screen.pen = color.rgb(210, 210, 210)
-                    screen.text(artist_text, vec2(64 - aw // 2, 103))
+                    screen.text(artist_text, vec2(64 - aw // 2, 105))
                 elif artist_scroll:
                     screen.pen = color.rgb(0, 0, 0, 115)
-                    screen.rectangle(0, 105, 128, 11)
+                    screen.rectangle(0, 107, 128, 11)
                     screen.pen = color.rgb(210, 210, 210)
                     artist_scroll.target = screen
-                    artist_scroll.render(vec2(0, -16))
+                    artist_scroll.render(vec2(0, -14))
                     artist_scroll.update()
                 if tw <= 124:
                     bx = max(0, 64 - tw // 2 - 2)
                     bw = min(128 - bx, tw + 4)
                     screen.pen = color.rgb(0, 0, 0, 120)
-                    _bubble(bx, 116, bw, 11, round_top=False, round_bottom=True)
+                    _bubble(bx, 115, bw, 11, round_top=False, round_bottom=True)
                     screen.pen = color.white
-                    screen.text(title_text, vec2(64 - tw // 2, 117))
+                    screen.text(title_text, vec2(64 - tw // 2, 116))
                 elif title_scroll:
                     screen.pen = color.rgb(0, 0, 0, 115)
-                    screen.rectangle(0, 116, 128, 11)
+                    screen.rectangle(0, 115, 128, 11)
                     screen.pen = color.white
                     title_scroll.target = screen
-                    title_scroll.render(vec2(0, -2))
+                    title_scroll.render(vec2(0, -3))
                     title_scroll.update()
             elif scroll:
                 screen.pen = color.rgb(0, 0, 0, 115)
