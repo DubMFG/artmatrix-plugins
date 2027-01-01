@@ -491,30 +491,30 @@ def update():
                 screen.font = font.sins
                 aw, afh = screen.measure_text(artist_text)
                 tw, tfh = screen.measure_text(title_text)
-                # Use real font height (min 10px) and anchor bottom at y=124 to clear bezel + all-caps/descenders
-                ah = max(10, afh + 1)
-                th = max(10, tfh + 1)
-                ty = 124 - th
+                # Shift down 3px total + bring outer perimeter in 1px all around (still zero seam via scanline union)
+                ah = max(9, afh - 1)
+                th = max(9, tfh - 1)
+                ty = 126 - th
                 ay = ty - ah
                 boxes = []
-                if aw <= 124:
-                    ax = max(0, 64 - aw // 2 - 2)
-                    abw = min(128 - ax, aw + 4)
+                if aw <= 126:
+                    ax = max(0, 64 - aw // 2 - 1)
+                    abw = min(128 - ax, aw + 2)
                     boxes.append((ax, ay, abw, ah, True, False))
                 elif artist_scroll:
                     boxes.append((0, ay, 128, ah, False, False))
-                if tw <= 124:
-                    tx = max(0, 64 - tw // 2 - 2)
-                    tbw = min(128 - tx, tw + 4)
+                if tw <= 126:
+                    tx = max(0, 64 - tw // 2 - 1)
+                    tbw = min(128 - tx, tw + 2)
                     boxes.append((tx, ty, tbw, th, True, True))
                     # 1px concave fillet added as a union box on the bottom row of artist
-                    if aw <= 124 and tx < ax:
+                    if aw <= 126 and tx < ax:
                         boxes.append((ax - 1, ty - 1, abw + 2, 1, False, False))
                 elif title_scroll:
                     boxes.append((0, ty, 128, th, True, True))
                 screen.pen = color.rgb(0, 0, 0, 120)
                 _draw_combined_bubbles(boxes)
-                if aw <= 124:
+                if aw <= 126:
                     screen.pen = color.rgb(210, 210, 210)
                     screen.text(artist_text, vec2(64 - aw // 2, ay))
                 elif artist_scroll:
@@ -522,7 +522,7 @@ def update():
                     artist_scroll.target = screen
                     artist_scroll.render(vec2(0, ay - 118))
                     artist_scroll.update()
-                if tw <= 124:
+                if tw <= 126:
                     screen.pen = color.white
                     screen.text(title_text, vec2(64 - tw // 2, ty))
                 elif title_scroll:
@@ -533,8 +533,8 @@ def update():
             elif scroll:
                 screen.font = font.sins
                 _, sfh = screen.measure_text(caption or '')
-                sh = max(10, sfh + 1)
-                sy = 124 - sh
+                sh = max(9, sfh - 1)
+                sy = 126 - sh
                 screen.pen = color.rgb(0, 0, 0, 115)
                 _draw_combined_bubbles([(0, sy, 128, sh, True, True)])
                 screen.pen = color.white
