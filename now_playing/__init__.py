@@ -463,33 +463,33 @@ def update():
                 if aw <= 124:
                     bx = max(0, 64 - aw // 2 - 1)
                     bw = min(128 - bx, aw + 2)
-                    screen.pen = color.rgb(0, 0, 0, 170)
-                    _bubble(bx, 103, bw, 11, round_top=True, round_bottom=False)
+                    screen.pen = color.rgb(0, 0, 0, 120)
+                    _bubble(bx, 105, bw, 11, round_top=True, round_bottom=False)
                     screen.pen = color.rgb(210, 210, 210)
-                    screen.text(artist_text, vec2(64 - aw // 2, 101))
+                    screen.text(artist_text, vec2(64 - aw // 2, 103))
                 elif artist_scroll:
-                    screen.pen = color.rgb(0, 0, 0, 160)
-                    screen.rectangle(0, 103, 128, 11)
+                    screen.pen = color.rgb(0, 0, 0, 115)
+                    screen.rectangle(0, 105, 128, 11)
                     screen.pen = color.rgb(210, 210, 210)
                     artist_scroll.target = screen
-                    artist_scroll.render(vec2(0, -18))
+                    artist_scroll.render(vec2(0, -16))
                     artist_scroll.update()
                 if tw <= 124:
                     bx = max(0, 64 - tw // 2 - 2)
                     bw = min(128 - bx, tw + 4)
-                    screen.pen = color.rgb(0, 0, 0, 170)
-                    _bubble(bx, 114, bw, 13, round_top=False, round_bottom=True)
+                    screen.pen = color.rgb(0, 0, 0, 120)
+                    _bubble(bx, 116, bw, 11, round_top=False, round_bottom=True)
                     screen.pen = color.white
-                    screen.text(title_text, vec2(64 - tw // 2, 115))
+                    screen.text(title_text, vec2(64 - tw // 2, 117))
                 elif title_scroll:
-                    screen.pen = color.rgb(0, 0, 0, 160)
-                    screen.rectangle(0, 114, 128, 13)
+                    screen.pen = color.rgb(0, 0, 0, 115)
+                    screen.rectangle(0, 116, 128, 11)
                     screen.pen = color.white
                     title_scroll.target = screen
-                    title_scroll.render(vec2(0, -4))
+                    title_scroll.render(vec2(0, -2))
                     title_scroll.update()
             elif scroll:
-                screen.pen = color.rgb(0, 0, 0, 150)
+                screen.pen = color.rgb(0, 0, 0, 115)
                 _bubble(0, 118, 128, 10, round_top=True, round_bottom=True)
                 screen.pen = color.white
                 scroll.target = screen
