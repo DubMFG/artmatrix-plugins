@@ -98,7 +98,7 @@ def _save_cfg(data):
 def process_config(form):
     if form.get('reboot'):
         import machine
-        machine.soft_reset()
+        machine.reset()
     new_repo, new_branch, new_target = _parse_repo_input(
         form.get('repo', repo),
         form.get('branch', branch),
