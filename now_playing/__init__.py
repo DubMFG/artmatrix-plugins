@@ -444,19 +444,31 @@ def update():
                 screen.font = font.sins
                 aw, _ = screen.measure_text(artist_text)
                 tw, _ = screen.measure_text(title_text)
-                screen.pen = color.rgb(0, 0, 0, 160)
-                screen.rectangle(0, 105, 128, 20)
-                screen.pen = color.rgb(200, 200, 200)
                 if aw <= 124:
+                    bx = max(0, 64 - aw // 2 - 3)
+                    bw = min(128 - bx, aw + 6)
+                    screen.pen = color.rgb(0, 0, 0, 170)
+                    screen.rectangle(bx, 105, bw, 10)
+                    screen.pen = color.rgb(210, 210, 210)
                     screen.text(artist_text, vec2(64 - aw // 2, 106))
                 elif artist_scroll:
+                    screen.pen = color.rgb(0, 0, 0, 160)
+                    screen.rectangle(0, 105, 128, 10)
+                    screen.pen = color.rgb(210, 210, 210)
                     artist_scroll.target = screen
                     artist_scroll.render(vec2(0, -13))
                     artist_scroll.update()
-                screen.pen = color.white
                 if tw <= 124:
+                    bx = max(0, 64 - tw // 2 - 3)
+                    bw = min(128 - bx, tw + 6)
+                    screen.pen = color.rgb(0, 0, 0, 170)
+                    screen.rectangle(bx, 115, bw, 10)
+                    screen.pen = color.white
                     screen.text(title_text, vec2(64 - tw // 2, 116))
                 elif title_scroll:
+                    screen.pen = color.rgb(0, 0, 0, 160)
+                    screen.rectangle(0, 115, 128, 10)
+                    screen.pen = color.white
                     title_scroll.target = screen
                     title_scroll.render(vec2(0, -3))
                     title_scroll.update()
