@@ -63,6 +63,9 @@ def _save_cfg(data):
 
 
 def process_config(form):
+    if form.get('reboot'):
+        import machine
+        machine.soft_reset()
     new_repo = _clean_segment(form.get('repo', repo)) or repo
     new_branch = _clean_segment(form.get('branch', branch)) or branch
     new_target = _clean_name(form.get('target', target)) or target
