@@ -445,20 +445,21 @@ def update():
                 aw, _ = screen.measure_text(artist_text)
                 tw, _ = screen.measure_text(title_text)
                 screen.pen = color.rgb(0, 0, 0, 160)
-                screen.rectangle(0, 108, 128, 20)
+                screen.rectangle(0, 105, 128, 20)
                 screen.pen = color.rgb(200, 200, 200)
                 if aw <= 124:
-                    screen.text(artist_text, vec2(64 - aw // 2, 109))
+                    screen.text(artist_text, vec2(64 - aw // 2, 106))
                 elif artist_scroll:
                     artist_scroll.target = screen
-                    artist_scroll.render(vec2(0, -10))
+                    artist_scroll.render(vec2(0, -13))
                     artist_scroll.update()
                 screen.pen = color.white
                 if tw <= 124:
-                    screen.text(title_text, vec2(64 - tw // 2, 119))
+                    screen.text(title_text, vec2(64 - tw // 2, 116))
                 elif title_scroll:
                     title_scroll.target = screen
-                    title_scroll()
+                    title_scroll.render(vec2(0, -3))
+                    title_scroll.update()
             elif scroll:
                 screen.pen = color.rgb(0, 0, 0, 150)
                 screen.rectangle(0, 118, 128, 10)
