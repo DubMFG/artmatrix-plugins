@@ -95,7 +95,7 @@ def media(item, kind):
 
 defaults = dict(mode='gallery', interval=7, limit=100, order='recent', transition='instant',
                 icon='yes', podcasts='yes', include_podcasts='no', show_track_title=True,
-                scroll_speed=30, album_art_dir=ROOT + '/albums')
+                title_layout='single', scroll_speed=30, album_art_dir=ROOT + '/albums')
 cfg = plugin_config('now_playing', defaults)
 old = read(ROOT + '/config.json') or {}
 if 'mode' not in old and 'show_pause_screen' in old and old['show_pause_screen'] in (False, 'false', '0'):
@@ -113,6 +113,7 @@ class Settings:
     podcasts = cfg['podcasts']
     include_podcasts = cfg['include_podcasts']
     show_title = cfg['show_track_title']
+    title_layout = cfg['title_layout'] if cfg['title_layout'] in ('single', 'stacked') else 'single'
     scroll_speed = cfg['scroll_speed']
     album_art_dir = cfg['album_art_dir']
     safe_dir = escape(album_art_dir)
@@ -174,6 +175,10 @@ wanted = None
 pending = None
 caption = None
 scroll = None
+artist_text = ''
+title_text = ''
+artist_scroll = None
+title_scroll = None
 idle = False
 queue = []
 slide = None
@@ -306,7 +311,7 @@ def status(fetch):
 
 @player.on_complete
 def playback(fetch):
-    global wanted, idle, slide, caption, scroll, pending, error, shown
+    global wanted, idle, slide, caption, scroll, artist_text, title_text, artist_scroll, title_scroll, pending, error, shown
     data = fetch.to_json()
     if not isinstance(data, dict) or 'is_playing' not in data:
         return
@@ -323,7 +328,14 @@ def playback(fetch):
     text = title + (' - ' + artist if artist else '')
     if caption != text:
         caption = text
-        scroll = Scroll(text, target=screen, speed=Settings.scroll_speed, align='bottom') if Settings.show_title and text else None
+        artist_text = artist
+        title_text = title
+        if Settings.show_title and text:
+            scroll = Scroll(text, target=screen, speed=Settings.scroll_speed, align='bottom')
+            artist_scroll = Scroll(artist, target=screen, speed=Settings.scroll_speed, align='bottom') if artist else None
+            title_scroll = Scroll(title, target=screen, speed=Settings.scroll_speed, align='bottom') if title else None
+        else:
+            scroll = artist_scroll = title_scroll = None
     if not key:
         if pending:
             art.reset()
@@ -427,9 +439,29 @@ def update():
                 screen.alpha = int(255 * easeInCubic(max(0, t)))
         screen.blit(front, vec2(0, 0))
         screen.alpha = 255
-        if scroll:
-            screen.pen = color.rgb(0, 0, 0, 150)
-            screen.rectangle(0, 118, 128, 10)
-            screen.pen = color.white
-            scroll.target = screen
-            scroll()
+        if Settings.show_title and (artist_text or title_text):
+            if Settings.title_layout == 'stacked' and artist_text and title_text:
+                screen.font = font.sins
+                aw, _ = screen.measure_text(artist_text)
+                tw, _ = screen.measure_text(title_text)
+                screen.pen = color.rgb(0, 0, 0, 160)
+                screen.rectangle(0, 108, 128, 20)
+                screen.pen = color.rgb(200, 200, 200)
+                if aw <= 124:
+                    screen.text(artist_text, vec2(64 - aw // 2, 109))
+                elif artist_scroll:
+                    artist_scroll.target = screen
+                    artist_scroll.render(vec2(0, -10))
+                    artist_scroll.update()
+                screen.pen = color.white
+                if tw <= 124:
+                    screen.text(title_text, vec2(64 - tw // 2, 119))
+                elif title_scroll:
+                    title_scroll.target = screen
+                    title_scroll()
+            elif scroll:
+                screen.pen = color.rgb(0, 0, 0, 150)
+                screen.rectangle(0, 118, 128, 10)
+                screen.pen = color.white
+                scroll.target = screen
+                scroll()
