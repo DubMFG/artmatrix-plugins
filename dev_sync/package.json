@@ -1,0 +1,7 @@
+{
+  "name": "Dev Sync",
+  "description": "Pull plugins from a GitHub repo and branch over WiFi",
+  "author": "DubMFG",
+  "category": "Interactive",
+  "requires_internet": true
+}

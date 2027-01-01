@@ -1,0 +1,19 @@
+<form method="post" action="/config?plugin={{ plugin }}">
+  <fieldset>
+    <legend>GitHub Source</legend>
+    <label>Repository (owner/repo)
+      <input type="text" name="repo" value="{{ placeholder.safe_repo }}" placeholder="owner/artmatrix-plugins" required>
+    </label>
+    <label>Branch
+      <input type="text" name="branch" value="{{ placeholder.safe_branch }}" placeholder="main" required>
+    </label>
+    <label>Plugin folder
+      <input type="text" name="target" value="{{ placeholder.safe_target }}" placeholder="my_plugin" required>
+    </label>
+  </fieldset>
+  <fieldset>
+    <legend>Action</legend>
+    <p>{{ placeholder.status_text }}</p>
+    <button type="submit" name="sync" value="1">Sync now</button>
+  </fieldset>
+</form>
