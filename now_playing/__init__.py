@@ -500,9 +500,9 @@ def update():
                 if aw <= 126:
                     ax = max(0, 64 - aw // 2 - 1)
                     abw = min(128 - ax, aw + 2)
-                    boxes.append((ax, ay, abw, ah, True, False))
+                    boxes.append((ax, ay + 1, abw, ah - 1, True, False))
                 elif artist_scroll:
-                    boxes.append((0, ay, 128, ah, False, False))
+                    boxes.append((0, ay + 1, 128, ah - 1, False, False))
                 if tw <= 126:
                     tx = max(0, 64 - tw // 2 - 1)
                     tbw = min(128 - tx, tw + 2)
