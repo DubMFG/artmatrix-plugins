@@ -477,8 +477,8 @@ def update():
                 ty = 126 - th
                 ay = ty - ah
                 if aw <= 124:
-                    bx = max(0, 64 - aw // 2 - 1)
-                    bw = min(128 - bx, aw + 2)
+                    bx = max(0, 64 - aw // 2 - 2)
+                    bw = min(128 - bx, aw + 4)
                     screen.pen = color.rgb(0, 0, 0, 120)
                     _bubble(bx, ay, bw, ah, round_top=True, round_bottom=False)
                     screen.pen = color.rgb(210, 210, 210)
@@ -494,19 +494,19 @@ def update():
                     bx = max(0, 64 - tw // 2 - 2)
                     bw = min(128 - bx, tw + 4)
                     screen.pen = color.rgb(0, 0, 0, 120)
-                    _bubble(bx, ty, bw, th, round_top=False, round_bottom=True)
+                    _bubble(bx, ty, bw, th, round_top=True, round_bottom=True)
                     screen.pen = color.white
                     screen.text(title_text, vec2(64 - tw // 2, ty + 1))
                     # 1px concave fillet where narrower artist bubble meets wider title bubble
-                    if aw <= 124 and bx < max(0, 64 - aw // 2 - 1):
-                        ax = max(0, 64 - aw // 2 - 1)
-                        abw = min(128 - ax, aw + 2)
+                    if aw <= 124 and bx < max(0, 64 - aw // 2 - 2):
+                        ax = max(0, 64 - aw // 2 - 2)
+                        abw = min(128 - ax, aw + 4)
                         screen.pen = color.rgb(0, 0, 0, 120)
                         screen.rectangle(ax - 1, ty - 1, 1, 1)
                         screen.rectangle(ax + abw, ty - 1, 1, 1)
                 elif title_scroll:
                     screen.pen = color.rgb(0, 0, 0, 115)
-                    screen.rectangle(0, ty, 128, th)
+                    _bubble(0, ty, 128, th, round_top=True, round_bottom=True)
                     screen.pen = color.white
                     title_scroll.target = screen
                     title_scroll.render(vec2(0, ty - 118))
