@@ -409,31 +409,51 @@ if authenticated:
     refresh()
 
 
-def _text_metrics(text):
-    # Compact 9px line height (1px top pad + 7px cap + 1px bottom pad) keeps descender cases tight
-    has_desc = any(c in 'gjpqy,;()[]' for c in text)
-    return 9, has_desc
+def _draw_combined_bubbles(boxes):
+    # Scanline-union renderer: every pixel row [y, y+h) is drawn EXACTLY ONCE,
+    # making alpha double-blending / dark seam interference mathematically impossible.
+    rows = {}
+    for x, y, w, h, rt, rb in boxes:
+        if w <= 0 or h <= 0:
+            continue
+        rti = 2 if rt is True else (int(rt) if rt else 0)
+        rbi = 2 if rb is True else (int(rb) if rb else 0)
+        for dy in range(h):
+            ry = y + dy
+            if ry < 0 or ry >= 128:
+                continue
+            inset = 0
+            if rti == 2:
+                if dy == 0:
+                    inset = 2
+                elif dy == 1:
+                    inset = 1
+            elif rti == 1 and dy == 0:
+                inset = 1
+            if rbi == 2:
+                if dy == h - 1:
+                    inset = max(inset, 2)
+                elif dy == h - 2:
+                    inset = max(inset, 1)
+            elif rbi == 1 and dy == h - 1:
+                inset = max(inset, 1)
+            rx0 = max(0, x + inset)
+            rx1 = min(128, x + w - inset)
+            if rx1 <= rx0:
+                continue
+            if ry in rows:
+                p0, p1 = rows[ry]
+                rows[ry] = (min(p0, rx0), max(p1, rx1))
+            else:
+                rows[ry] = (rx0, rx1)
+    # 1px concave fillet expanded directly inside the seam row (still drawn ONCE)
+    for ry in sorted(rows):
+        x0, x1 = rows[ry]
+        screen.rectangle(x0, ry, x1 - x0, 1)
 
 
 def _bubble(x, y, w, h, round_top=True, round_bottom=True):
-    # Chamfered corners using simple rectangles (MicroPython safe); bool or int radius
-    rt = 2 if round_top is True else (int(round_top) if round_top else 0)
-    rb = 2 if round_bottom is True else (int(round_bottom) if round_bottom else 0)
-    if w < 6 or h < rt + rb:
-        screen.rectangle(x, y, w, h)
-        return
-    if rt == 2:
-        screen.rectangle(x + 2, y, w - 4, 1)
-        screen.rectangle(x + 1, y + 1, w - 2, 1)
-    elif rt == 1:
-        screen.rectangle(x + 1, y, w - 2, 1)
-    if h > rt + rb:
-        screen.rectangle(x, y + rt, w, h - rt - rb)
-    if rb == 2:
-        screen.rectangle(x + 1, y + h - 2, w - 2, 1)
-        screen.rectangle(x + 2, y + h - 1, w - 4, 1)
-    elif rb == 1:
-        screen.rectangle(x + 1, y + h - 1, w - 2, 1)
+    _draw_combined_bubbles([(x, y, w, h, round_top, round_bottom)])
 
 
 def update():
@@ -469,53 +489,54 @@ def update():
         if Settings.show_title and (artist_text or title_text):
             if Settings.title_layout == 'stacked' and artist_text and title_text:
                 screen.font = font.sins
-                aw, _ = screen.measure_text(artist_text)
-                tw, _ = screen.measure_text(title_text)
-                ah, _ = _text_metrics(artist_text)
-                th, _ = _text_metrics(title_text)
-                # Anchor title bottom flush at y=126 (clears bottom bezel); artist sits strictly above (no overlap)
-                ty = 126 - th
+                aw, afh = screen.measure_text(artist_text)
+                tw, tfh = screen.measure_text(title_text)
+                # Use real font height (min 10px) and anchor bottom at y=124 to clear bezel + all-caps/descenders
+                ah = max(10, afh + 1)
+                th = max(10, tfh + 1)
+                ty = 124 - th
                 ay = ty - ah
+                boxes = []
                 if aw <= 124:
-                    bx = max(0, 64 - aw // 2 - 2)
-                    bw = min(128 - bx, aw + 4)
-                    screen.pen = color.rgb(0, 0, 0, 120)
-                    _bubble(bx, ay, bw, ah, round_top=True, round_bottom=False)
-                    screen.pen = color.rgb(210, 210, 210)
-                    screen.text(artist_text, vec2(64 - aw // 2, ay + 1))
+                    ax = max(0, 64 - aw // 2 - 2)
+                    abw = min(128 - ax, aw + 4)
+                    boxes.append((ax, ay, abw, ah, True, False))
                 elif artist_scroll:
-                    screen.pen = color.rgb(0, 0, 0, 115)
-                    screen.rectangle(0, ay, 128, ah)
+                    boxes.append((0, ay, 128, ah, False, False))
+                if tw <= 124:
+                    tx = max(0, 64 - tw // 2 - 2)
+                    tbw = min(128 - tx, tw + 4)
+                    boxes.append((tx, ty, tbw, th, True, True))
+                    # 1px concave fillet added as a union box on the bottom row of artist
+                    if aw <= 124 and tx < ax:
+                        boxes.append((ax - 1, ty - 1, abw + 2, 1, False, False))
+                elif title_scroll:
+                    boxes.append((0, ty, 128, th, True, True))
+                screen.pen = color.rgb(0, 0, 0, 120)
+                _draw_combined_bubbles(boxes)
+                if aw <= 124:
+                    screen.pen = color.rgb(210, 210, 210)
+                    screen.text(artist_text, vec2(64 - aw // 2, ay))
+                elif artist_scroll:
                     screen.pen = color.rgb(210, 210, 210)
                     artist_scroll.target = screen
                     artist_scroll.render(vec2(0, ay - 118))
                     artist_scroll.update()
                 if tw <= 124:
-                    bx = max(0, 64 - tw // 2 - 2)
-                    bw = min(128 - bx, tw + 4)
-                    screen.pen = color.rgb(0, 0, 0, 120)
-                    _bubble(bx, ty, bw, th, round_top=True, round_bottom=True)
                     screen.pen = color.white
-                    screen.text(title_text, vec2(64 - tw // 2, ty + 1))
-                    # 1px concave fillet where narrower artist bubble meets wider title bubble
-                    if aw <= 124 and bx < max(0, 64 - aw // 2 - 2):
-                        ax = max(0, 64 - aw // 2 - 2)
-                        abw = min(128 - ax, aw + 4)
-                        screen.pen = color.rgb(0, 0, 0, 120)
-                        screen.rectangle(ax - 1, ty - 1, 1, 1)
-                        screen.rectangle(ax + abw, ty - 1, 1, 1)
+                    screen.text(title_text, vec2(64 - tw // 2, ty))
                 elif title_scroll:
-                    screen.pen = color.rgb(0, 0, 0, 115)
-                    _bubble(0, ty, 128, th, round_top=True, round_bottom=True)
                     screen.pen = color.white
                     title_scroll.target = screen
                     title_scroll.render(vec2(0, ty - 118))
                     title_scroll.update()
             elif scroll:
-                sh, _ = _text_metrics(caption or '')
-                sy = 126 - sh
+                screen.font = font.sins
+                _, sfh = screen.measure_text(caption or '')
+                sh = max(10, sfh + 1)
+                sy = 124 - sh
                 screen.pen = color.rgb(0, 0, 0, 115)
-                _bubble(0, sy, 128, sh, round_top=True, round_bottom=True)
+                _draw_combined_bubbles([(0, sy, 128, sh, True, True)])
                 screen.pen = color.white
                 scroll.target = screen
                 scroll.render(vec2(0, sy - 118))
