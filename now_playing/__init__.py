@@ -410,19 +410,23 @@ if authenticated:
 
 
 def _bubble(x, y, w, h, round_top=True, round_bottom=True):
-    # 2px chamfered corners using simple rectangles (MicroPython safe)
+    # Chamfered corners using simple rectangles (MicroPython safe); bool or int radius
     if w < 6 or h < 4:
         screen.rectangle(x, y, w, h)
         return
-    top_trim = 2 if round_top else 0
-    bot_trim = 2 if round_bottom else 0
-    if round_top:
+    rt = 2 if round_top is True else (int(round_top) if round_top else 0)
+    rb = 2 if round_bottom is True else (int(round_bottom) if round_bottom else 0)
+    if rt == 2:
         screen.rectangle(x + 2, y, w - 4, 1)
         screen.rectangle(x + 1, y + 1, w - 2, 1)
-    screen.rectangle(x, y + top_trim, w, h - top_trim - bot_trim)
-    if round_bottom:
+    elif rt == 1:
+        screen.rectangle(x + 1, y, w - 2, 1)
+    screen.rectangle(x, y + rt, w, h - rt - rb)
+    if rb == 2:
         screen.rectangle(x + 1, y + h - 2, w - 2, 1)
         screen.rectangle(x + 2, y + h - 1, w - 4, 1)
+    elif rb == 1:
+        screen.rectangle(x + 1, y + h - 1, w - 2, 1)
 
 
 def update():
@@ -478,7 +482,7 @@ def update():
                     bx = max(0, 64 - tw // 2 - 2)
                     bw = min(128 - bx, tw + 4)
                     screen.pen = color.rgb(0, 0, 0, 120)
-                    _bubble(bx, 115, bw, 11, round_top=False, round_bottom=True)
+                    _bubble(bx, 115, bw, 11, round_top=False, round_bottom=1)
                     screen.pen = color.white
                     screen.text(title_text, vec2(64 - tw // 2, 116))
                 elif title_scroll:
