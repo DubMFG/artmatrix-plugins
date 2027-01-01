@@ -450,27 +450,27 @@ def update():
                     screen.pen = color.rgb(0, 0, 0, 170)
                     screen.rectangle(bx, 105, bw, 10)
                     screen.pen = color.rgb(210, 210, 210)
-                    screen.text(artist_text, vec2(64 - aw // 2, 106))
+                    screen.text(artist_text, vec2(64 - aw // 2, 104))
                 elif artist_scroll:
                     screen.pen = color.rgb(0, 0, 0, 160)
                     screen.rectangle(0, 105, 128, 10)
                     screen.pen = color.rgb(210, 210, 210)
                     artist_scroll.target = screen
-                    artist_scroll.render(vec2(0, -13))
+                    artist_scroll.render(vec2(0, -15))
                     artist_scroll.update()
                 if tw <= 124:
                     bx = max(0, 64 - tw // 2 - 3)
                     bw = min(128 - bx, tw + 6)
                     screen.pen = color.rgb(0, 0, 0, 170)
-                    screen.rectangle(bx, 115, bw, 10)
+                    screen.rectangle(bx, 116, bw, 10)
                     screen.pen = color.white
-                    screen.text(title_text, vec2(64 - tw // 2, 116))
+                    screen.text(title_text, vec2(64 - tw // 2, 115))
                 elif title_scroll:
                     screen.pen = color.rgb(0, 0, 0, 160)
-                    screen.rectangle(0, 115, 128, 10)
+                    screen.rectangle(0, 116, 128, 10)
                     screen.pen = color.white
                     title_scroll.target = screen
-                    title_scroll.render(vec2(0, -3))
+                    title_scroll.render(vec2(0, -4))
                     title_scroll.update()
             elif scroll:
                 screen.pen = color.rgb(0, 0, 0, 150)
