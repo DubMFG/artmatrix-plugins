@@ -259,8 +259,8 @@ def gallery(now):
     if Settings.mode == 'classic':
         label('Stopped/Paused')
     elif Settings.icon == 'yes':
-        screen.pen = color.black
-        screen.rectangle(113, 111, 15, 17)
+        screen.pen = color.rgb(0, 0, 0, 120)
+        _bubble(113, 111, 15, 17, round_top=True, round_bottom=True)
         screen.pen = color.white
         screen.rectangle(116, 114, 3, 11)
         screen.rectangle(122, 114, 3, 11)
