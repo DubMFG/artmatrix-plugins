@@ -506,12 +506,12 @@ def update():
                 if tw <= 126:
                     tx = max(0, 64 - tw // 2 - 1)
                     tbw = min(128 - tx, tw + 2)
-                    boxes.append((tx, ty, tbw, th, True, True))
+                    boxes.append((tx, ty, tbw, th + 1, True, True))
                     # 1px concave fillet added as a union box on the bottom row of artist
                     if aw <= 126 and tx < ax:
                         boxes.append((ax - 1, ty - 1, abw + 2, 1, False, False))
                 elif title_scroll:
-                    boxes.append((0, ty, 128, th, True, True))
+                    boxes.append((0, ty, 128, th + 1, True, True))
                 screen.pen = color.rgb(0, 0, 0, 120)
                 _draw_combined_bubbles(boxes)
                 if aw <= 126:
