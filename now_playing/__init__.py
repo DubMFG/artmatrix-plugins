@@ -409,19 +409,26 @@ if authenticated:
     refresh()
 
 
+def _text_metrics(text):
+    # Compact 9px line height (1px top pad + 7px cap + 1px bottom pad) keeps descender cases tight
+    has_desc = any(c in 'gjpqy,;()[]' for c in text)
+    return 9, has_desc
+
+
 def _bubble(x, y, w, h, round_top=True, round_bottom=True):
     # Chamfered corners using simple rectangles (MicroPython safe); bool or int radius
-    if w < 6 or h < 4:
-        screen.rectangle(x, y, w, h)
-        return
     rt = 2 if round_top is True else (int(round_top) if round_top else 0)
     rb = 2 if round_bottom is True else (int(round_bottom) if round_bottom else 0)
+    if w < 6 or h < rt + rb:
+        screen.rectangle(x, y, w, h)
+        return
     if rt == 2:
         screen.rectangle(x + 2, y, w - 4, 1)
         screen.rectangle(x + 1, y + 1, w - 2, 1)
     elif rt == 1:
         screen.rectangle(x + 1, y, w - 2, 1)
-    screen.rectangle(x, y + rt, w, h - rt - rb)
+    if h > rt + rb:
+        screen.rectangle(x, y + rt, w, h - rt - rb)
     if rb == 2:
         screen.rectangle(x + 1, y + h - 2, w - 2, 1)
         screen.rectangle(x + 2, y + h - 1, w - 4, 1)
@@ -464,37 +471,52 @@ def update():
                 screen.font = font.sins
                 aw, _ = screen.measure_text(artist_text)
                 tw, _ = screen.measure_text(title_text)
+                ah, _ = _text_metrics(artist_text)
+                th, _ = _text_metrics(title_text)
+                # Anchor title bottom flush at y=126 (clears bottom bezel); artist sits strictly above (no overlap)
+                ty = 126 - th
+                ay = ty - ah
                 if aw <= 124:
                     bx = max(0, 64 - aw // 2 - 1)
                     bw = min(128 - bx, aw + 2)
                     screen.pen = color.rgb(0, 0, 0, 120)
-                    _bubble(bx, 108, bw, 11, round_top=True, round_bottom=False)
+                    _bubble(bx, ay, bw, ah, round_top=True, round_bottom=False)
                     screen.pen = color.rgb(210, 210, 210)
-                    screen.text(artist_text, vec2(64 - aw // 2, 106))
+                    screen.text(artist_text, vec2(64 - aw // 2, ay + 1))
                 elif artist_scroll:
                     screen.pen = color.rgb(0, 0, 0, 115)
-                    screen.rectangle(0, 108, 128, 11)
+                    screen.rectangle(0, ay, 128, ah)
                     screen.pen = color.rgb(210, 210, 210)
                     artist_scroll.target = screen
-                    artist_scroll.render(vec2(0, -13))
+                    artist_scroll.render(vec2(0, ay - 118))
                     artist_scroll.update()
                 if tw <= 124:
                     bx = max(0, 64 - tw // 2 - 2)
                     bw = min(128 - bx, tw + 4)
                     screen.pen = color.rgb(0, 0, 0, 120)
-                    _bubble(bx, 115, bw, 11, round_top=False, round_bottom=1)
+                    _bubble(bx, ty, bw, th, round_top=False, round_bottom=True)
                     screen.pen = color.white
-                    screen.text(title_text, vec2(64 - tw // 2, 116))
+                    screen.text(title_text, vec2(64 - tw // 2, ty + 1))
+                    # 1px concave fillet where narrower artist bubble meets wider title bubble
+                    if aw <= 124 and bx < max(0, 64 - aw // 2 - 1):
+                        ax = max(0, 64 - aw // 2 - 1)
+                        abw = min(128 - ax, aw + 2)
+                        screen.pen = color.rgb(0, 0, 0, 120)
+                        screen.rectangle(ax - 1, ty - 1, 1, 1)
+                        screen.rectangle(ax + abw, ty - 1, 1, 1)
                 elif title_scroll:
                     screen.pen = color.rgb(0, 0, 0, 115)
-                    screen.rectangle(0, 115, 128, 11)
+                    screen.rectangle(0, ty, 128, th)
                     screen.pen = color.white
                     title_scroll.target = screen
-                    title_scroll.render(vec2(0, -3))
+                    title_scroll.render(vec2(0, ty - 118))
                     title_scroll.update()
             elif scroll:
+                sh, _ = _text_metrics(caption or '')
+                sy = 126 - sh
                 screen.pen = color.rgb(0, 0, 0, 115)
-                _bubble(0, 118, 128, 10, round_top=True, round_bottom=True)
+                _bubble(0, sy, 128, sh, round_top=True, round_bottom=True)
                 screen.pen = color.white
                 scroll.target = screen
-                scroll()
+                scroll.render(vec2(0, sy - 118))
+                scroll.update()
