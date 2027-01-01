@@ -464,26 +464,26 @@ def update():
                     bx = max(0, 64 - aw // 2 - 2)
                     bw = min(128 - bx, aw + 4)
                     screen.pen = color.rgb(0, 0, 0, 170)
-                    _bubble(bx, 107, bw, 10, round_top=True, round_bottom=False)
+                    _bubble(bx, 104, bw, 10, round_top=True, round_bottom=False)
                     screen.pen = color.rgb(210, 210, 210)
-                    screen.text(artist_text, vec2(64 - aw // 2, 104))
+                    screen.text(artist_text, vec2(64 - aw // 2, 101))
                 elif artist_scroll:
                     screen.pen = color.rgb(0, 0, 0, 160)
-                    screen.rectangle(0, 107, 128, 10)
+                    screen.rectangle(0, 104, 128, 10)
                     screen.pen = color.rgb(210, 210, 210)
                     artist_scroll.target = screen
-                    artist_scroll.render(vec2(0, -15))
+                    artist_scroll.render(vec2(0, -18))
                     artist_scroll.update()
                 if tw <= 124:
                     bx = max(0, 64 - tw // 2 - 2)
                     bw = min(128 - bx, tw + 4)
                     screen.pen = color.rgb(0, 0, 0, 170)
-                    _bubble(bx, 117, bw, 10, round_top=False, round_bottom=True)
+                    _bubble(bx, 114, bw, 13, round_top=False, round_bottom=True)
                     screen.pen = color.white
                     screen.text(title_text, vec2(64 - tw // 2, 115))
                 elif title_scroll:
                     screen.pen = color.rgb(0, 0, 0, 160)
-                    screen.rectangle(0, 117, 128, 10)
+                    screen.rectangle(0, 114, 128, 13)
                     screen.pen = color.white
                     title_scroll.target = screen
                     title_scroll.render(vec2(0, -4))
