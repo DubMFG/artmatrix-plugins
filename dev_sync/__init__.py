@@ -36,6 +36,38 @@ def _clean_name(val):
     return ''.join(c for c in str(val).strip() if _is_alnum_ch(c) or c in '-_')
 
 
+def _list_installed_plugins():
+    names = []
+    try:
+        for entry in sorted(os.listdir(PLUGINS_ROOT)):
+            if entry and not entry.startswith('.') and entry != 'dev_sync':
+                try:
+                    if os.stat(PLUGINS_ROOT + '/' + entry)[0] & 0x4000:
+                        names.append(entry)
+                except OSError:
+                    pass
+    except OSError:
+        pass
+    return names
+
+
+def _parse_repo_input(raw_repo, raw_branch, raw_target):
+    s = str(raw_repo).strip()
+    if s.startswith('https://github.com/'):
+        s = s[len('https://github.com/'):]
+    elif s.startswith('http://github.com/'):
+        s = s[len('http://github.com/'):]
+    parts = [p for p in s.split('/') if p]
+    r = _clean_segment('/'.join(parts[:2])) if len(parts) >= 2 else _clean_segment(s)
+    b = _clean_segment(raw_branch)
+    t = _clean_name(raw_target)
+    if len(parts) >= 4 and parts[2] == 'tree':
+        b = _clean_segment(parts[3]) or b
+        if len(parts) >= 5:
+            t = _clean_name(parts[4]) or t
+    return r, b, t
+
+
 repo = _clean_segment(cfg['repo'])
 branch = _clean_segment(cfg['branch'])
 target = _clean_name(cfg['target'])
@@ -44,6 +76,7 @@ sync_requested = int(cfg['sync_requested'] or 0)
 safe_repo = _esc(repo)
 safe_branch = _esc(branch)
 safe_target = _esc(target)
+plugin_options_html = ''.join('<option value="%s">' % _esc(n) for n in _list_installed_plugins())
 status_text = 'Idle'
 
 api = AsyncFetch('api.github.com')
@@ -66,9 +99,14 @@ def process_config(form):
     if form.get('reboot'):
         import machine
         machine.soft_reset()
-    new_repo = _clean_segment(form.get('repo', repo)) or repo
-    new_branch = _clean_segment(form.get('branch', branch)) or branch
-    new_target = _clean_name(form.get('target', target)) or target
+    new_repo, new_branch, new_target = _parse_repo_input(
+        form.get('repo', repo),
+        form.get('branch', branch),
+        form.get('target', target),
+    )
+    new_repo = new_repo or repo
+    new_branch = new_branch or branch
+    new_target = new_target or target
     want_sync = 1 if form.get('sync') else 0
     _save_cfg({
         'repo': new_repo,
