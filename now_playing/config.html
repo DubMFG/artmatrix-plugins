@@ -108,6 +108,7 @@
   <fieldset>
     <legend>Scroll speed</legend>
     <div class="presets">
+      <label><input type="radio" name="scroll_speed" value="15" {{ "checked" if placeholder.Settings.scroll_speed == 15 else "" }}>Very slow</label>
       <label><input type="radio" name="scroll_speed" value="30" {{ "checked" if placeholder.Settings.scroll_speed == 30 else "" }}>Slow</label>
       <label><input type="radio" name="scroll_speed" value="50" {{ "checked" if placeholder.Settings.scroll_speed == 50 else "" }}>Medium</label>
       <label><input type="radio" name="scroll_speed" value="80" {{ "checked" if placeholder.Settings.scroll_speed == 80 else "" }}>Fast</label>
