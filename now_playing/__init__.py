@@ -47,8 +47,12 @@ def escape(value):
     return value.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;').replace('>', '&gt;')
 
 
+def _is_alnum(value):
+    return bool(value) and all(('0' <= c <= '9') or ('A' <= c <= 'Z') or ('a' <= c <= 'z') for c in value)
+
+
 def encode(value):
-    return ''.join(c if c.isalnum() or c in '-._~' else '%%%02X' % ord(c) for c in value)
+    return ''.join(c if _is_alnum(c) or c in '-._~' else '%%%02X' % ord(c) for c in value)
 
 
 def remove(path):
@@ -59,7 +63,7 @@ def remove(path):
 
 
 def valid(key):
-    return isinstance(key, str) and 0 < len(key) <= 96 and key.isalnum()
+    return isinstance(key, str) and 0 < len(key) <= 96 and _is_alnum(key)
 
 
 def photo(images):
@@ -80,12 +84,12 @@ def media(item, kind):
     if kind == 'episode' and Settings.podcasts == 'yes':
         show = item.get('show') or {}
         key = photo(item.get('images')) or photo(show.get('images'))
-        return 'p' + (''.join(c for c in (item.get('id') or '') if c.isalnum()) or key or ''), key, show.get('name', '')
+        return 'p' + (''.join(c for c in (item.get('id') or '') if _is_alnum(c)) or key or ''), key, show.get('name', '')
     if kind == 'track':
         album = item.get('album') or {}
         key = photo(album.get('images'))
         artist = (item.get('artists') or [{}])[0]
-        return 'a' + (''.join(c for c in (album.get('id') or '') if c.isalnum()) or key or ''), key, artist.get('name', '')
+        return 'a' + (''.join(c for c in (album.get('id') or '') if _is_alnum(c)) or key or ''), key, artist.get('name', '')
     return None, None, ''
 
 
