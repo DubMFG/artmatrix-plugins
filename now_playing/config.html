@@ -32,18 +32,91 @@
 
 <h3>Display</h3>
 <form method="post" action="/config?plugin={{ plugin }}" data-autosave>
-  <label>Show paused screen
-    <small>Blurs the cover and shows "Stopped/Paused" while playback is paused. Unchecked, the album art stays as it is.</small>
-    <input type="checkbox" name="show_pause_screen" {{ "checked" if placeholder.Settings.show_pause_screen else "" }}>
-  </label>
+  <fieldset>
+    <legend>When playback stops</legend>
+    <div class="presets">
+      <label><input type="radio" name="mode" value="gallery" {{ "checked" if placeholder.Settings.mode == "gallery" else "" }}>Cover gallery</label>
+      <label><input type="radio" name="mode" value="last" {{ "checked" if placeholder.Settings.mode == "last" else "" }}>Keep last cover</label>
+      <label><input type="radio" name="mode" value="classic" {{ "checked" if placeholder.Settings.mode == "classic" else "" }}>Stopped/Paused screen</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Gallery interval</legend>
+    <div class="presets">
+      <label><input type="radio" name="interval" value="5" {{ "checked" if placeholder.Settings.interval == 5 else "" }}>5 sec</label>
+      <label><input type="radio" name="interval" value="7" {{ "checked" if placeholder.Settings.interval == 7 else "" }}>7 sec</label>
+      <label><input type="radio" name="interval" value="15" {{ "checked" if placeholder.Settings.interval == 15 else "" }}>15 sec</label>
+      <label><input type="radio" name="interval" value="30" {{ "checked" if placeholder.Settings.interval == 30 else "" }}>30 sec</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Gallery cover limit</legend>
+    <div class="presets">
+      <label><input type="radio" name="limit" value="10" {{ "checked" if placeholder.Settings.limit == 10 else "" }}>10</label>
+      <label><input type="radio" name="limit" value="25" {{ "checked" if placeholder.Settings.limit == 25 else "" }}>25</label>
+      <label><input type="radio" name="limit" value="50" {{ "checked" if placeholder.Settings.limit == 50 else "" }}>50</label>
+      <label><input type="radio" name="limit" value="100" {{ "checked" if placeholder.Settings.limit == 100 else "" }}>100</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Gallery order</legend>
+    <div class="presets">
+      <label><input type="radio" name="order" value="recent" {{ "checked" if placeholder.Settings.order == "recent" else "" }}>Most recent first</label>
+      <label><input type="radio" name="order" value="shuffle" {{ "checked" if placeholder.Settings.order == "shuffle" else "" }}>Shuffle</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Gallery transition</legend>
+    <div class="presets">
+      <label><input type="radio" name="transition" value="instant" {{ "checked" if placeholder.Settings.transition == "instant" else "" }}>Instant</label>
+      <label><input type="radio" name="transition" value="slide" {{ "checked" if placeholder.Settings.transition == "slide" else "" }}>Slide</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Show playback icon</legend>
+    <div class="presets">
+      <label><input type="radio" name="icon" value="yes" {{ "checked" if placeholder.Settings.icon == "yes" else "" }}>Yes</label>
+      <label><input type="radio" name="icon" value="no" {{ "checked" if placeholder.Settings.icon == "no" else "" }}>No</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Show currently playing podcasts</legend>
+    <div class="presets">
+      <label><input type="radio" name="podcasts" value="yes" {{ "checked" if placeholder.Settings.podcasts == "yes" else "" }}>Yes</label>
+      <label><input type="radio" name="podcasts" value="no" {{ "checked" if placeholder.Settings.podcasts == "no" else "" }}>No</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Include podcasts in gallery</legend>
+    <div class="presets">
+      <label><input type="radio" name="include_podcasts" value="yes" {{ "checked" if placeholder.Settings.include_podcasts == "yes" else "" }}>Yes</label>
+      <label><input type="radio" name="include_podcasts" value="no" {{ "checked" if placeholder.Settings.include_podcasts == "no" else "" }}>No</label>
+    </div>
+  </fieldset>
 
   <label>Show scrolling track title
     <input type="checkbox" name="show_track_title" {{ "checked" if placeholder.Settings.show_title else "" }}>
   </label>
 
   <fieldset>
+    <legend>Title layout</legend>
+    <div class="presets">
+      <label><input type="radio" name="title_layout" value="single" {{ "checked" if placeholder.Settings.title_layout == "single" else "" }}>Single line</label>
+      <label><input type="radio" name="title_layout" value="stacked" {{ "checked" if placeholder.Settings.title_layout == "stacked" else "" }}>Artist above title</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
     <legend>Scroll speed</legend>
     <div class="presets">
+      <label><input type="radio" name="scroll_speed" value="15" {{ "checked" if placeholder.Settings.scroll_speed == 15 else "" }}>Very slow</label>
       <label><input type="radio" name="scroll_speed" value="30" {{ "checked" if placeholder.Settings.scroll_speed == 30 else "" }}>Slow</label>
       <label><input type="radio" name="scroll_speed" value="50" {{ "checked" if placeholder.Settings.scroll_speed == 50 else "" }}>Medium</label>
       <label><input type="radio" name="scroll_speed" value="80" {{ "checked" if placeholder.Settings.scroll_speed == 80 else "" }}>Fast</label>
@@ -52,7 +125,7 @@
 
   <label>Album art directory
     <small>Where downloaded covers are stored</small>
-    <input type="text" name="album_art_dir" value="{{ placeholder.Settings.album_art_dir }}">
+    <input type="text" name="album_art_dir" value="{{ placeholder.Settings.safe_dir }}">
   </label>
 </form>
 
